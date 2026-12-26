@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>เครื่องวัดสมรรถภาพปอด (Lung Tester)</title>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Prompt', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px;
+      background-color: #eef2f5;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    .app-card {
+      background-color: #ffffff;
+      width: 100%;
+      max-width: 400px;
+      border-radius: 32px;
+      padding: 28px 22px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .header h1 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      color: #1e293b;
+      margin: 0;
+      line-height: 1.35;
+    }
+
+    .lung-icon-box {
+      width: 54px;
+      height: 54px;
+      background-color: #dbeafe;
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .form-group {
+      display: flex;
+      align-items: center;
+      background-color: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 12px;
+      transition: border-color 0.2s;
+    }
+
+    .form-group:focus-within {
+      border-color: #60a5fa;
+    }
+
+    .form-icon {
+      width: 22px;
+      height: 22px;
+      color: #64748b;
+      margin-right: 10px;
+      flex-shrink: 0;
+    }
+
+    .form-label {
+      font-size: 0.9rem;
+      font-weight: 500;
+      color: #1e293b;
+      white-space: nowrap;
+      margin-right: 10px;
+    }
+
+    .form-control {
+      width: 100%;
+      border: none;
+      outline: none;
+      font-size: 0.92rem;
+      color: #334155;
+      background: transparent;
+    }
+
+    .form-control::placeholder {
+      color: #94a3b8;
+    }
+
+    .gender-row {
+      justify-content: space-between;
+      padding-left: 24px;
+    }
+
+    .gender-select-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gender-select-wrap select {
+      border: none;
+      outline: none;
+      font-size: 0.9rem;
+      color: #3b82f6;
+      font-weight: 500;
+      background: transparent;
+      cursor: pointer;
+    }
+
+    .btn-submit {
+      width: 100%;
+      background: linear-gradient(180deg, #93b4db 0%, #7da2ce 100%);
+      color: #ffffff;
+      border: none;
+      border-radius: 25px;
+      padding: 13px;
+      font-size: 1rem;
+      font-weight: 500;
+      margin-top: 8px;
+      margin-bottom: 22px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(125, 162, 206, 0.35);
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .btn-submit:hover {
+      opacity: 0.92;
+    }
+
+    .btn-submit:active {
+      transform: scale(0.98);
+    }
+
+    .result-section {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .result-box {
+      flex: 1.65;
+      background-color: #28a745;
+      color: #ffffff;
+      border-radius: 18px;
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: background-color 0.3s ease;
+    }
+
+    .result-box.status-green { background-color: #28a745; }
+    .result-box.status-yellow { background-color: #eab308; }
+    .result-box.status-red { background-color: #dc3545; }
+
+    .result-status-title {
+      font-size: 0.78rem;
+      font-weight: 400;
+      opacity: 0.95;
+      margin-bottom: 8px;
+    }
+
+    .result-sub-label {
+      font-size: 0.88rem;
+      font-weight: 400;
+    }
+
+    .result-value {
+      font-size: 1.85rem;
+      font-weight: 700;
+      line-height: 1.2;
+      margin: 2px 0 8px 0;
+    }
+
+    .result-standard {
+      font-size: 0.75rem;
+      opacity: 0.95;
+    }
+
+    .legend-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .legend-item {
+      text-align: center;
+    }
+
+    .legend-pill {
+      display: block;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 500;
+      padding: 4px 6px;
+      border-radius: 12px;
+    }
+
+    .pill-green { background-color: #28a745; }
+    .pill-yellow { background-color: #facc15; color: #334155; }
+    .pill-red { background-color: #dc3545; }
+
+    .legend-en {
+      font-size: 0.68rem;
+      color: #475569;
+      margin-top: 2px;
+    }
+
+    .note-text {
+      font-size: 0.68rem;
+      color: #94a3b8;
+      text-align: center;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-card">
+    <div class="header">
+      <h1>เครื่องวัดสมรรถภาพปอด<br>(Lung Tester)</h1>
+      <div class="lung-icon-box">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3v7"/>
+          <path d="M12 10c-2-2-6-2-7 2-1 4-1 8 2 9 2 .5 4-1 4-3v-6"/>
+          <path d="M12 10c2-2 6-2 7 2 1 4 1 8-2 9-2 .5-4-1-4-3v-6"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="form-group gender-row">
+      <span class="form-label">เพศ (Gender)</span>
+      <div class="gender-select-wrap">
+        <span style="color:#0284c7; font-weight:bold;">♂</span>
+        <span style="color:#e11d48; font-weight:bold;">♀</span>
+        <select id="gender">
+          <option value="male">ชาย (Male)</option>
+          <option value="female">หญิง (Female)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <svg class="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      <span class="form-label">อายุ (Age)</span>
+      <input type="number" id="age" class="form-control" placeholder="อายุ (Age)" min="5" max="100">
+    </div>
+
+    <div class="form-group">
+      <svg class="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M6 3v18M18 3v18M6 7h4M6 12h6M6 17h4"/>
+      </svg>
+      <span class="form-label">ส่วนสูง cm</span>
+      <input type="number" id="height" class="form-control" placeholder="(Height)" min="80" max="230">
+    </div>
+
+    <div class="form-group">
+      <svg class="form-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M6 7h12l2 13H4L6 7z"/>
+        <circle cx="12" cy="4" r="2"/>
+      </svg>
+      <span class="form-label">น้ำหนัก kg</span>
+      <input type="number" id="weight" class="form-control" placeholder="(Weight)" min="15" max="250">
+    </div>
+
+    <button class="btn-submit" onclick="calculateAndTest()">คำนวณและเริ่มทดสอบ</button>
+
+    <div class="result-section">
+      <div class="result-box status-green" id="result-card">
+        <div class="result-status-title" id="status-text">ระดับสีเขียว: ปอดแข็งแรงดีมาก</div>
+        <div>
+          <div class="result-sub-label">ปริมาตรปอดที่เป่าได้:</div>
+          <div class="result-value" id="measured-value">3.85 ลิตร</div>
+        </div>
+        <div class="result-standard" id="standard-text">ค่ามาตรฐาน: 4.10 ลิตร (94%)</div>
+      </div>
+
+      <div class="legend-box">
+        <div class="legend-item">
+          <span class="legend-pill pill-green">เขียว ปกติ</span>
+          <div class="legend-en">(Normal)</div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-pill pill-yellow">เหลือง ปานกลาง</span>
+          <div class="legend-en">(Moderate)</div>
+        </div>
+        <div class="legend-item">
+          <span class="legend-pill pill-red">แดง ต่ำกว่าเกณฑ์</span>
+          <div class="legend-en">(Below Standard)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="note-text">*ค่ามาตรฐานเป็นการคำนวณเบื้องต้นเพื่อการทดสอบอุปกรณ์ ไม่ใช่การวินิจฉัยทางการแพทย์</div>
+  </div>
+
+  <script>
+    function calculateAndTest() {
+      const gender = document.getElementById('gender').value;
+      const age = parseFloat(document.getElementById('age').value);
+      const height = parseFloat(document.getElementById('height').value);
+      const weight = parseFloat(document.getElementById('weight').value);
+
+      if (!age || !height || !weight) {
+        alert('กรุณากรอกข้อมูล อายุ ส่วนสูง และน้ำหนัก ให้ครบถ้วนครับ');
+        return;
+      }
+
+      let standardFVC = 0;
+      if (gender === 'male') {
+        standardFVC = (0.052 * height) - (0.022 * age) - 3.60;
+      } else {
+        standardFVC = (0.041 * height) - (0.018 * age) - 2.69;
+      }
+      if (standardFVC < 1.0) standardFVC = 1.0;
+
+      // จำลองค่าที่เป่าได้ (สามารถเปลี่ยนเป็นค่าที่รับจาก Firebase ได้ในภายหลัง)
+      const randomRatio = 0.55 + (Math.random() * 0.45);
+      const blownVolume = standardFVC * randomRatio;
+      const percent = Math.round((blownVolume / standardFVC) * 100);
+
+      const resultCard = document.getElementById('result-card');
+      const statusText = document.getElementById('status-text');
+      const measuredValue = document.getElementById('measured-value');
+      const standardText = document.getElementById('standard-text');
+
+      resultCard.classList.remove('status-green', 'status-yellow', 'status-red');
+
+      if (percent >= 80) {
+        resultCard.classList.add('status-green');
+        statusText.innerText = 'ระดับสีเขียว: ปอดแข็งแรงดีมาก';
+      } else if (percent >= 60) {
+        resultCard.classList.add('status-yellow');
+        statusText.innerText = 'ระดับสีเหลือง: สมรรถภาพปอดปานกลาง';
+      } else {
+        resultCard.classList.add('status-red');
+      }
+    }
